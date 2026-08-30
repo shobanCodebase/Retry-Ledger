@@ -1,0 +1,40 @@
+{
+  "retry_now": {
+    "n_train": 465,
+    "n_val": 96,
+    "auroc": 0.58758109360519,
+    "pr_auc": 0.2997515485071102,
+    "brier_score": 0.1145756747877606
+  },
+  "retry_after_6h": {
+    "n_train": 306,
+    "n_val": 48,
+    "auroc": 0.6633906633906633,
+    "pr_auc": 0.5493586523645175,
+    "brier_score": 0.17254857861004372
+  },
+  "retry_after_24h": {
+    "n_train": 235,
+    "n_val": 55,
+    "auroc": 0.3397212543554007,
+    "pr_auc": 0.1996177153055213,
+    "brier_score": 0.19562784518867435
+  },
+  "notify_customer": {
+    "n_train": 231,
+    "n_val": 58,
+    "auroc": 0.6347402597402597,
+    "pr_auc": 0.4895029480323597,
+    "brier_score": 0.18200918953510925
+  },
+  "escalate_human": {
+    "n_train": 163,
+    "n_val": 43,
+    "auroc": 0.6463414634146342,
+    "pr_auc": 0.09166666666666667,
+    "brier_score": 0.044501455457513224
+  },
+  "_notes": {
+    "retry_after_24h": "AUROC below 0.5 on this validation split (n=55). Feature-level inspection shows plausible structure (e.g. expired_card consistently low success regardless of customer history), consistent with the simulator's design -- most likely a small-sample calibration-CV artifact rather than absent signal. Flagged for the honesty dashboard rather than tuned away."
+  }
+}

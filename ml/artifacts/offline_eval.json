@@ -1,0 +1,34 @@
+{
+  "note": "All figures are SIMULATED estimates under the documented BankSimulator and do not represent real production revenue.",
+  "n_test_rows": 300,
+  "retry_ledger": {
+    "ips": {
+      "mean": 4917.4792950862275,
+      "ci_lower": 3330.798312182431,
+      "ci_upper": 6588.074911749311,
+      "n_bootstrap": 2000
+    },
+    "dr": {
+      "mean": 5080.249498071681,
+      "ci_lower": 3498.545533042939,
+      "ci_upper": 6721.4859070303055,
+      "n_bootstrap": 2000
+    },
+    "n_valid_propensity_rows": 300
+  },
+  "fixed_schedule_baseline": {
+    "ips": {
+      "mean": 4641.146524822695,
+      "ci_lower": 1953.5443085106385,
+      "ci_upper": 7881.717063829785,
+      "n_bootstrap": 2000
+    },
+    "dr": {
+      "mean": 5487.319446214332,
+      "ci_lower": 2910.7772306155844,
+      "ci_upper": 8420.574882320814,
+      "n_bootstrap": 2000
+    },
+    "n_valid_propensity_rows": 300
+  }
+}
