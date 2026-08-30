@@ -1,0 +1,9 @@
+frontend/
+simulator/
+data/
+.git/
+mlruns/
+backend/venv/
+backend/.env
+ml/tests/
+ml/__pycache__/

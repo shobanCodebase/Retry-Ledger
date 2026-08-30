@@ -1,0 +1,15 @@
+﻿{
+  "payment_id": "pay_api_s1",
+  "merchant_id": "m1",
+  "method": "upi",
+  "amount_inr": 8499.0,
+  "attempt_number": 1,
+  "decline_code": "TEMP_RISK",
+  "decline_raw_message": "ambiguous temp risk",
+  "is_recurring": false,
+  "e_mandate_afa_required": false,
+  "timestamp": "2026-08-28T10:00:00Z",
+  "day_of_week": "Friday",
+  "bank_holiday": false,
+  "customer_prior_success_rate": 0.92
+}

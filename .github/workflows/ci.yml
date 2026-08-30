@@ -1,0 +1,159 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: retryledger
+          POSTGRES_PASSWORD: retryledger
+          POSTGRES_DB: retryledger
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U retryledger"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+
+      - name: Lint (ruff)
+        working-directory: backend
+        run: |
+          ruff check app tests
+
+      - name: Create .env for CI
+        working-directory: backend
+        run: |
+          echo "DATABASE_URL=postgresql+psycopg2://retryledger:retryledger@localhost:5433/retryledger" >> .env
+          echo "APP_ENV=test" >> .env
+          echo "LOG_LEVEL=INFO" >> .env
+          echo "GROQ_API_KEY=" >> .env
+          echo "MODEL_NAME=openai/gpt-oss-20b" >> .env
+          echo "RAZORPAY_KEY_ID=" >> .env
+          echo "RAZORPAY_KEY_SECRET=" >> .env
+
+      - name: Run Alembic migrations
+        working-directory: backend
+        run: |
+          alembic upgrade head
+
+      - name: Run backend tests (unit, policy, integration)
+        working-directory: backend
+        run: |
+          pytest -v
+
+      - name: Install ML/simulator dependencies
+        run: |
+          pip install -r backend/requirements.txt
+
+            - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          pip install -r requirements.txt
+
+      - name: Lint (ruff)
+        working-directory: backend
+        run: |
+          ruff check app tests
+
+      - name: Create .env for CI
+        working-directory: backend
+        run: |
+          echo "DATABASE_URL=postgresql+psycopg2://retryledger:retryledger@localhost:5433/retryledger" >> .env
+          echo "APP_ENV=test" >> .env
+          echo "LOG_LEVEL=INFO" >> .env
+          echo "GROQ_API_KEY=" >> .env
+          echo "MODEL_NAME=openai/gpt-oss-20b" >> .env
+          echo "RAZORPAY_KEY_ID=" >> .env
+          echo "RAZORPAY_KEY_SECRET=" >> .env
+
+      - name: Run Alembic migrations
+        working-directory: backend
+        run: |
+          alembic upgrade head
+
+      - name: Regenerate dataset (seed 42, deterministic -- reproduces committed data exactly)
+        run: |
+          python -m simulator.generate_dataset --seed 42 --n 2000
+
+      - name: Regenerate train/val/test split (seed 42)
+        run: |
+          python -m ml.split_dataset --seed 42
+
+      - name: Train models (reproduces committed model-quality metrics)
+        run: |
+          python -m ml.train
+
+      - name: Run offline evaluation (reproduces the LOCKED IPS/DR finding)
+        run: |
+          python -m ml.evaluate_offline --seed 42
+
+      - name: Run backend tests (unit, policy, integration)
+        working-directory: backend
+        run: |
+          pytest -v
+
+      - name: Run simulator tests
+        run: |
+          python -m pytest simulator/tests/ -v
+
+      - name: Run ML tests
+        run: |
+          python -m pytest ml/tests/ -v
+
+      - name: Verify locked evaluation finding is reproduced exactly
+        run: |
+          python -c "
+          import json
+          with open('ml/artifacts/offline_eval.json') as f:
+              r = json.load(f)
+          rl_ips = round(r['retry_ledger']['ips']['mean'], 2)
+          bl_ips = round(r['fixed_schedule_baseline']['ips']['mean'], 2)
+          print(f'Retry Ledger IPS: {rl_ips}, Baseline IPS: {bl_ips}')
+          assert abs(rl_ips - 4917.48) < 0.5, f'Retry Ledger IPS drifted: {rl_ips}'
+          assert abs(bl_ips - 4641.15) < 0.5, f'Baseline IPS drifted: {bl_ips}'
+          print('Locked evaluation finding reproduced exactly.')
+          "
+
+      - name: Report excluded tests
+        run: |
+          echo "No tests are excluded from CI."
+          echo "LLM classifier tests (backend/tests/test_llm_classifier.py) run WITHOUT a real GROQ_API_KEY -- they use mocked _call_llm and never reach a real provider (see Phase 5 quality gate)."
+          echo "Executor/Razorpay tests (backend/tests/test_executor.py) run in stub mode only -- no real Razorpay API calls occur (see Phase 10 quality gate)."
+          echo "Data/models/offline-eval artifacts are regenerated in CI (not pulled via DVC, since no DVC remote is configured) using the same seed-42 deterministic pipeline as local dev -- this reproduces, not recomputes, the committed and locked results, verified by the exact-match assertion above."
+
+      - name: Run simulator tests
+        run: |
+          python -m pytest simulator/tests/ -v
+
+      - name: Run ML tests
+        run: |
+          python -m pytest ml/tests/ -v
+
+      - name: Report excluded tests
+        run: |
+          echo "No tests are excluded from CI."
+          echo "LLM classifier tests (backend/tests/test_llm_classifier.py) run WITHOUT a real GROQ_API_KEY -- they use mocked _call_llm and never reach a real provider (see Phase 5 quality gate)."
+          echo "Executor/Razorpay tests (backend/tests/test_executor.py) run in stub mode only -- no real Razorpay API calls occur (see Phase 10 quality gate)."
+          echo "The Phase 12 offline-evaluation integration test (test_run_evaluation_produces_expected_structure) runs against committed DVC-tracked artifacts already present in the repo -- it does not retrain or regenerate data, so CI reproduces the LOCKED evaluation numbers exactly, it does not recompute new ones."

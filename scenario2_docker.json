@@ -1,0 +1,15 @@
+﻿{
+  "payment_id": "pay_docker_verify_s2",
+  "merchant_id": "m1",
+  "method": "emandate",
+  "amount_inr": 52000.0,
+  "attempt_number": 3,
+  "decline_code": "AFA_REQUIRED",
+  "decline_raw_message": "afa required",
+  "is_recurring": true,
+  "e_mandate_afa_required": true,
+  "timestamp": "2026-08-29T10:00:00Z",
+  "day_of_week": "Friday",
+  "bank_holiday": false,
+  "customer_prior_success_rate": 0.6
+}
